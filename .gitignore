@@ -1,0 +1,80 @@
+# .gitignore for Bookmark Assistant project
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+__init__.py
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.cmd
+
+# Scripts
+*.ps1
+*.xml
+
+# Allow specific scripts
+!scripts/start_streamlit.ps1
+!scripts/run_preprocessing.ps1
+
+# Jupyter
+.ipynb_checkpoints
+jupyter_nb/
+*.ipynb
+
+# Streamlit
+.streamlit/
+.streamlit/secrets.toml
+.streamlit/*.json
+
+# Local runtime data (embeddings/indexes, bookmarks)
+data/
+chroma_db/
+*chroma_db/
+*.sqlite
+*.db
+index/
+artifacts/
+*.jsonl*
+
+# Misc
+*.bak
+backups/
+*archive/
+containers/
+*backup_chroma_db*/
+desktop/generate_htpasswd_password.py
+desktop/user_auth_htpasswd.py
+bcrypt_user_auth.py
+project_structure.html
+OLD-README.md
+
+# Logs
+logs/
+*.log
+
+# Secrets
+.env
+.env.*
+# Allow example env file
+!.env.example
+secrets/
+desktop/secrets/
+**/secrets/
+htpasswd_auth/
+*server.htpasswd
+*chroma.pass
+
+# Sensitive information
+azure/bookmark-assistant.yaml
+azure/chromadb.cleaned.yaml
+
+# optional local overrides
+docker-compose.override.yml

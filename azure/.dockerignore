@@ -1,0 +1,37 @@
+#.dockerignore file to exclude unnecessary files from Docker build context
+
+# .env files
+.env
+
+# Data / secrets
+chroma_db/
+data/
+secrets/
+htpasswd_auth/
+.streamlit/secrets.toml
+
+# YAML / config files
+bookmark-assistant.yaml
+chromadb.cleaned.yaml
+
+# Logs / caches
+logs/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# VCS / editor
+.git/
+.gitignore
+.dockerignore
+.vscode/
+.idea/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Other
+project_structure.html

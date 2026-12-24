@@ -1,0 +1,27 @@
+# Set default behavior to automatically normalize line endings.
+# This ensures that text files have consistent line endings across different operating systems.
+
+# Auto-detect text files and normalize line endings to LF in repo
+* text=auto
+
+# Python scripts should be LF in repo
+*.py   text eol=lf
+
+# Jupyter notebooks — keep LF in repo
+*.ipynb text eol=lf
+
+# Shell scripts (Linux/macOS) — force LF
+*.sh   text eol=lf
+*.bash text eol=lf
+
+# YAML config files — LF
+*.yml  text eol=lf
+*.yaml text eol=lf
+
+# PowerShell scripts — use CRLF on Windows checkout
+*.ps1  text eol=crlf
+
+# Markdown, JSON, and text files — normalize
+*.md   text eol=lf
+*.json text eol=lf
+*.txt  text eol=lf

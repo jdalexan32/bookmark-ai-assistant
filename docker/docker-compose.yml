@@ -1,0 +1,54 @@
+name: 
+networks:
+  net:
+    driver: bridge
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8502:8502"
+    volumes:
+      - .:/app
+      # Keep sensitive material local; mount read-only
+      - ./secrets:/app/secrets:ro
+      - ./htpasswd_auth:/app/htpasswd_auth:ro
+      # Persist data/logs without local folder binds
+      - ./chroma_db:/app/chroma_db
+      - ./logs:/app/logs
+    environment:
+      - APP_PLATFORM=docker
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8000
+      - CHROMADB_USER=${CHROMADB_USER}
+      # Use file-based secret by default (recommended)
+      - CHROMADB_PASS_FILE=${CHROMADB_PASS_FILE:-/app/secrets/chroma.pass}
+      - CHROMADB_AUTH_FILE=${CHROMADB_AUTH_FILE:-/app/htpasswd_auth/server.htpasswd}
+    env_file:
+      - ./.env
+    depends_on:
+      - chromadb
+    networks:
+      - net
+
+  chromadb:
+    image: chromadb/chroma:0.5.23
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./chroma_db:/app/chroma_db
+      - ./htpasswd_auth:/app/htpasswd_auth:ro
+    environment:
+      - ANONYMIZED_TELEMETRY=${ANONYMIZED_TELEMETRY}
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/app/chroma_db
+      - CHROMA_SERVER_AUTHN_PROVIDER=chromadb.auth.basic_authn.BasicAuthenticationServerProvider
+      - CHROMA_SERVER_AUTHN_CREDENTIALS_FILE=/app/htpasswd_auth/server.htpasswd
+    networks:
+      - net
+      
+volumes:
+  chromadb_data:
+    driver: local

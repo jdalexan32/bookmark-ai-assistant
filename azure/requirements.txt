@@ -1,0 +1,30 @@
+# azure/requirements.txt
+
+# Tells pip to also look for packages in the PyTorch CPU wheel index
+--extra-index-url https://download.pytorch.org/whl/cpu
+# PyTorch CPU version
+torch==2.5.1+cpu
+
+# Embedding model
+sentence-transformers==5.2.2
+
+# Vector database
+chromadb==1.5.0
+
+# App / UI
+streamlit>=1.53.0
+
+# LLM API
+openai==2.20.0
+
+# Utilities
+python-dotenv==1.2.1
+Authlib>=1.6.0
+tenacity==9.0.0
+bcrypt==4.0.1
+posthog==4.8.0
+requests==2.31.0
+
+# Azure
+azure-identity>=1.12.0
+azure-keyvault-secrets>=4.7.0

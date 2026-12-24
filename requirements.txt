@@ -1,0 +1,23 @@
+# Vector database
+chromadb==1.5.0
+
+# Embedding model
+sentence-transformers==5.2.2
+
+# App / UI
+streamlit>=1.53.0
+
+# LLM API
+openai==2.20.0
+
+# Agent layer
+claude-agent-sdk==0.2.139
+requests==2.32.5
+beautifulsoup4==4.14.3
+
+# Utilities
+python-dotenv==1.2.1
+Authlib>=1.6.0
+tenacity==9.0.0
+bcrypt==4.0.1
+posthog==4.8.0
