@@ -79,7 +79,7 @@ def _write_streamlit_secrets_if_missing(
       cookie_secret       = "{cookie_secret}"
       client_id           = "{client_id}"
       client_secret       = "{client_secret}"
-      server_metadata_url = "https://login.microsoftonline.com/consumers/v2.0/.well-known/openid-configuration"
+      server_metadata_url = "https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0/.well-known/openid-configuration"
     """).strip()
 
     try:
