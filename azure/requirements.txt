@@ -28,3 +28,4 @@ requests==2.31.0
 # Azure
 azure-identity>=1.12.0
 azure-keyvault-secrets>=4.7.0
+azure-storage-blob>=12.19.0

@@ -162,9 +162,8 @@ from openai import OpenAIError, RateLimitError
 from tenacity import retry, wait_fixed, stop_after_attempt, retry_if_exception_type
 
 from embedding_generator import load_model, generate_embeddings, DEFAULT_MODEL
+from payload_loader import load_collection
 from vector_db import (
-    initialize_chroma_client,
-    get_or_create_collection,
     search_collection,
 )
 from path_settings import DATA_DIR
@@ -286,16 +285,12 @@ def get_openai_client() -> OpenAI:
 # ────────────────────────────────────────────────────────────────────────────────
 # Vector DB & Embeddings (cached)
 # ────────────────────────────────────────────────────────────────────────────────
-@st.cache_resource(show_spinner="Connecting to database...")
-def get_db_client():
-    return initialize_chroma_client()
-
+@st.cache_resource(show_spinner="Loading bookmarks...")
 def get_db_collection():
     """
-    Loads the collection by name each call to avoid stale cached IDs.
+    Built once per replica from the payload; restart the revision to refresh.
     """
-    client = get_db_client()
-    return get_or_create_collection(client, name="bookmarks")
+    return load_collection(os.getenv("EMBEDDING_MODEL", DEFAULT_MODEL))
 
 @st.cache_resource(show_spinner=False)
 def _load_embedding_model():

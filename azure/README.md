@@ -1,17 +1,29 @@
 # Azure Container Apps deployment
 
-This folder contains Azure Container Apps manifests and Dockerfiles for the Bookmark Assistant app and ChromaDB.
+One Container App runs Streamlit with ChromaDB in memory. At startup it loads the
+bookmarks and embeddings from a private blob. No Chroma server or file share is used.
 
-## Contents
+## Create and upload the data
 
-- `bookmark-assistant.yaml`: Container App definition for the Streamlit app.
-- `chromadb.yaml`: Container App definition for ChromaDB.
-- `Dockerfile` and `Dockerfile.chromadb`: Images used by the Azure deployment.
+From the repo root:
 
-## Notes
+    python -m preprocessing.precompute_embeddings --force --emit-artifact --bookmarks-path <Chrome Bookmarks file>
 
-- The YAML files include subscription IDs, resource names, and secret references.
-  Update these values for your Azure environment before deploying.
-- Secrets referenced in the manifests must exist in the Container Apps environment.
-- Chroma persistence should use a mounted Azure File share at the same path configured in
-  `PERSIST_DIRECTORY` (this repo uses `/data` in both image and manifest).
+Upload `artifacts/bookmarks_embeddings.jsonl.gz` to a private blob container.
+
+## Settings
+
+| Variable | Purpose |
+|---|---|
+| `ACCOUNT_URL` | `https://<account>.blob.core.windows.net` |
+| `BLOB_CONTAINER`, `BLOB_NAME` | Location of the payload |
+| `PAYLOAD_PATH` | Local file, used instead of the blob for testing |
+| `AZURE_CLIENT_ID` | Client ID of the user-assigned managed identity |
+| `KEYVAULT_URL`, `*_SECRET_NAME` | Sign-in and OpenAI secrets |
+
+The identity needs `Storage Blob Data Reader` on the storage account and read
+access to the Key Vault secrets. `CHROMADB_HOST` and `CHROMADB_PORT` are not used.
+
+To refresh bookmarks, upload a new payload and restart the revision.
+
+`Dockerfile.chromadb` and `azure-job/` belong to the earlier two-app setup.
