@@ -30,6 +30,9 @@ RUN sed -i 's/\r$//' entrypoint.sh \
 # 3) copy your application code
 COPY . .
 
+# Fail the build, not the running app, if the ML libraries don't import
+RUN python -c "from sentence_transformers import SentenceTransformer"
+
 # 4) expose Streamlit port
 EXPOSE 8501
 

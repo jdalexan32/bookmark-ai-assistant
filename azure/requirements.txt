@@ -3,10 +3,11 @@
 # Tells pip to also look for packages in the PyTorch CPU wheel index
 --extra-index-url https://download.pytorch.org/whl/cpu
 # PyTorch CPU version
-torch==2.5.1+cpu
+torch==2.13.0+cpu
 
 # Embedding model
 sentence-transformers==5.2.2
+transformers==5.15.1
 
 # Vector database
 chromadb==1.5.0
