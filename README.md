@@ -66,6 +66,7 @@ The current implementation is intended for private or controlled deployments, no
 - Retrieval is local to the bookmark corpus
 - Summaries are grounded in retrieved bookmark content only
 - Data persistence is local; encryption at rest is delegated to the host platform
+- The separate Chroma credentials and local persistence above do not apply to the Azure deployment
 
 ## Prerequisites
 
@@ -82,7 +83,7 @@ Notes:
 
 - `preprocessing/bookmark_loader.py` auto-detects bookmark files on Windows for Chrome and Edge. You can also set `BOOKMARKS_SRC` explicitly.
 - The current desktop app stops at startup if `OPENAI_API_KEY` is missing, even if you plan to turn summarization off in the UI.
-- The desktop app expects Streamlit login secrets in [desktop/.streamlit/secrets.toml](desktop/.streamlit/secrets.toml).
+- The desktop app expects Streamlit login secrets in `desktop/.streamlit/secrets.toml`.
 
 ## Configuration
 
@@ -122,7 +123,7 @@ Create a local `.env` file in the repo root or export these variables in your sh
 
 ### Streamlit OIDC Secrets
 
-The desktop app uses `st.login()` and therefore also needs Streamlit OIDC secrets in [desktop/.streamlit/secrets.toml](desktop/.streamlit/secrets.toml).
+The desktop app uses `st.login()` and therefore also needs Streamlit OIDC secrets in `desktop/.streamlit/secrets.toml`.
 
 At minimum, that file needs the Microsoft provider values used by Streamlit OIDC:
 
@@ -169,7 +170,7 @@ pip install -r requirements.txt
 Set the required environment variables and make sure these files exist:
 
 - repo root `.env`
-- [desktop/.streamlit/secrets.toml](desktop/.streamlit/secrets.toml)
+- `desktop/.streamlit/secrets.toml`
 - your Chroma password file if using `CHROMADB_PASS_FILE`
 
 Minimal example values:
@@ -192,7 +193,7 @@ python -m preprocessing.bookmark_loader
 If needed, point directly at a browser export:
 
 ```bash
-$env:BOOKMARKS_SRC="$env:LOCALAPPDATA\Google\Chrome\User Data\Default\Bookmarks"
+$env:BOOKMARKS_SRC="C:/Users/you/AppData/Local/Google/Chrome/User Data/Default/Bookmarks"
 python -m preprocessing.bookmark_loader
 ```
 
@@ -253,7 +254,7 @@ The preprocessing script skips re-indexing when the staged `Bookmarks` file has 
 ### Azure Container Apps
 
 - Uses the deployment assets under [azure](azure)
-- Supports Azure-hosted app and Chroma deployments
+- Runs a single app with in-memory ChromaDB, loaded from private Blob Storage
 - Additional Azure notes are in [azure/README.md](azure/README.md)
 
 ## Current Limitations
@@ -262,7 +263,7 @@ The preprocessing script skips re-indexing when the staged `Bookmarks` file has 
 - The current desktop app requires `OPENAI_API_KEY` at startup
 - Authentication and secret setup are assumed to be pre-provisioned
 - Encryption at rest is not implemented by the app itself
-- The README does not yet document Docker and Azure deployment end-to-end in the same depth as desktop setup
+- The README does not yet document Docker deployment end-to-end in the same depth as desktop setup
 
 ## Troubleshooting
 
