@@ -8,10 +8,10 @@ FROM python:3.12-slim AS builder
 WORKDIR /app
 
 # Copy requirements file, unstall and upgrade pip and install dependencies
-COPY requirements.txt .
+COPY requirements.lock.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --upgrade pip && \
-    pip install -r requirements.txt
+    pip install -r requirements.lock.txt
 
 # ── final stage: copy runtime bits ───────────────────────────────────────────
 FROM python:3.12-slim

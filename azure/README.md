@@ -43,6 +43,13 @@ This is a checklist, not a script for rebuilding from scratch.
 
 To roll back, run step 4 with the previous tag.
 
+## Upgrade a package
+
+The image installs `requirements.lock.txt`; `requirements.txt` lists the packages
+chosen directly. To upgrade, edit `requirements.txt`, point the `Dockerfile` at it,
+build and test, then regenerate the lock file with `pip freeze` in the running app
+and point the `Dockerfile` back.
+
 ## Refresh the bookmarks
 
 From the repo root. Find `<BLOB_NAME>` with the second command and `<revision>`
