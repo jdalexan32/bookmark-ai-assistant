@@ -4,9 +4,6 @@ This is the Azure deployment of [Bookmark AI Assistant](../README.md). One Conta
 runs Streamlit with ChromaDB in memory. At each start it loads bookmarks and embeddings
 from a private blob. No Chroma server or file share is used.
 
-One Container App runs Streamlit with ChromaDB in memory. At each start it loads
-bookmarks and embeddings from a private blob. No Chroma server or file share is used.
-
 ## Architecture
 
 ![Azure architecture](../images/azure-architecture.png)
@@ -16,6 +13,7 @@ bookmarks and embeddings from a private blob. No Chroma server or file share is 
 Sign-in uses personal Microsoft accounts. Only addresses listed in `ALLOWED_EMAILS`
 can use the app. If the setting is missing or empty, nobody gets in.
 
+## Azure resources
 | Resource | Name |
 |---|---|
 | Resource group | `bookmark-assistant-rg` |
@@ -26,7 +24,7 @@ can use the app. If the setting is missing or empty, nobody gets in.
 
 ## Run the app
 
-Open the app URL and sign in with a personal Microsoft account listed in ALLOWED_EMAILS. The first request after
+Open the app URL and sign in with a personal Microsoft account listed in `ALLOWED_EMAILS`. The first request after
 an idle period is slow, because the app scales to zero and reloads the data.
 To get the URL:
 
@@ -39,7 +37,7 @@ This is a checklist, not a script for rebuilding from scratch.
 - The resources above, with external ingress on port 8501
 - The identity assigned to the app, with `Storage Blob Data Reader` on the
   storage account and read access to the Key Vault secrets
-- ALLOWED_EMAILS set on the Container App
+- `ALLOWED_EMAILS` set on the Container App
 - A Microsoft app registration that allows personal accounts, returns the `email`
   claim and has the redirect URI `https://<app-url>/oauth2callback`
 - A `DOCKERHUB_TOKEN` secret in the GitHub repository
@@ -62,6 +60,8 @@ This replaces the whole list, so include every address.
 5. Open the app, sign in and run a search.
 
 To roll back, run step 4 with the previous tag.
+**Warning:** images older than `azure-v8.6-allowlist` let any personal Microsoft account in.
+Restrict access by IP before rolling back to one.
 
 ## Upgrade a package
 
@@ -72,16 +72,44 @@ and point the `Dockerfile` back.
 
 ## Refresh the bookmarks
 
-From the repo root. Find `<BLOB_NAME>` with the second command and `<revision>`
-with the third.
+Run these from the repo root, after `az login`. Uploading needs
+`Storage Blob Data Contributor` on your own account.
 
-    python -m preprocessing.precompute_embeddings --force --emit-artifact --bookmarks-path <Chrome Bookmarks file>
-    az containerapp show -n bookmark-assistant -g bookmark-assistant-rg --query "properties.template.containers[0].env[?name=='BLOB_NAME'].value" -o tsv
-    az containerapp revision list -n bookmark-assistant -g bookmark-assistant-rg --query "[?properties.active].name" -o tsv
-    az storage blob upload --account-name bookmarkassistantstg -c preprocessing-artifacts -n <BLOB_NAME> -f artifacts/bookmarks_embeddings.jsonl.gz --auth-mode login --overwrite
-    az containerapp revision restart -n bookmark-assistant -g bookmark-assistant-rg --revision <revision>
+**1. Build the data file** from your Chrome bookmarks:
 
-Uploading needs `Storage Blob Data Contributor` on your own account.
+```powershell
+python -m preprocessing.precompute_embeddings --force --emit-artifact --bookmarks-path <Chrome Bookmarks file>
+```
+
+This creates `artifacts/bookmarks_embeddings.jsonl.gz`.
+
+**2. Get the blob name:**
+
+```powershell
+az containerapp show -n bookmark-assistant -g bookmark-assistant-rg --query "properties.template.containers[0].env[?name=='BLOB_NAME'].value" -o tsv
+```
+
+The output is `<BLOB_NAME>`, used in step 3.
+
+**3. Upload the data file**, replacing `<BLOB_NAME>` with the output of step 2:
+
+```powershell
+az storage blob upload --account-name bookmarkassistantstg -c preprocessing-artifacts -n <BLOB_NAME> -f artifacts/bookmarks_embeddings.jsonl.gz --auth-mode login --overwrite
+```
+
+**4. Get the active revision name:**
+
+```powershell
+az containerapp revision list -n bookmark-assistant -g bookmark-assistant-rg --query "[?properties.active].name" -o tsv
+```
+
+The output is `<revision>`, used in step 5.
+
+**5. Restart the app** so it loads the new data:
+
+```powershell
+az containerapp revision restart -n bookmark-assistant -g bookmark-assistant-rg --revision <revision>
+```
 
 ## Settings
 
@@ -100,6 +128,9 @@ Uploading needs `Storage Blob Data Contributor` on your own account.
 
 ## Troubleshooting
 
+  - "This account is not authorized": check `ALLOWED_EMAILS`.
+  - No email claim after sign-in: add the `email` claim to the app registration.
     az containerapp logs show -n bookmark-assistant -g bookmark-assistant-rg --tail 100
 
+## Legacy files
 `Dockerfile.chromadb` and `azure-job/` belong to the earlier two-app setup.
