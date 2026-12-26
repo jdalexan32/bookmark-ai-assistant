@@ -60,6 +60,7 @@ This replaces the whole list, so include every address.
 5. Open the app, sign in and run a search.
 
 To roll back, run step 4 with the previous tag.
+
 **Warning:** images older than `azure-v8.6-allowlist` let any personal Microsoft account in.
 Restrict access by IP before rolling back to one.
 
@@ -128,9 +129,13 @@ az containerapp revision restart -n bookmark-assistant -g bookmark-assistant-rg 
 
 ## Troubleshooting
 
-  - "This account is not authorized": check `ALLOWED_EMAILS`.
-  - No email claim after sign-in: add the `email` claim to the app registration.
-    az containerapp logs show -n bookmark-assistant -g bookmark-assistant-rg --tail 100
+- "This account is not authorized": check `ALLOWED_EMAILS`.
+- No email claim after sign-in: add the `email` claim to the app registration.
+- Anything else: check the logs.
+
+```powershell
+az containerapp logs show -n bookmark-assistant -g bookmark-assistant-rg --tail 100
+```
 
 ## Legacy files
 `Dockerfile.chromadb` and `azure-job/` belong to the earlier two-app setup.
