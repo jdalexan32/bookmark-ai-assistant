@@ -1,7 +1,20 @@
 # Azure Container Apps deployment
 
+This is the Azure deployment of [Bookmark AI Assistant](../README.md). One Container App
+runs Streamlit with ChromaDB in memory. At each start it loads bookmarks and embeddings
+from a private blob. No Chroma server or file share is used.
+
 One Container App runs Streamlit with ChromaDB in memory. At each start it loads
 bookmarks and embeddings from a private blob. No Chroma server or file share is used.
+
+## Architecture
+
+![Azure architecture](../images/azure-architecture.png)
+*Figure 1. Azure architecture*
+
+## Access control
+Sign-in uses personal Microsoft accounts. Only addresses listed in `ALLOWED_EMAILS`
+can use the app. If the setting is missing or empty, nobody gets in.
 
 | Resource | Name |
 |---|---|
@@ -13,7 +26,7 @@ bookmarks and embeddings from a private blob. No Chroma server or file share is 
 
 ## Run the app
 
-Open the app URL and sign in with a Microsoft account. The first request after
+Open the app URL and sign in with a personal Microsoft account listed in ALLOWED_EMAILS. The first request after
 an idle period is slow, because the app scales to zero and reloads the data.
 To get the URL:
 
@@ -26,9 +39,16 @@ This is a checklist, not a script for rebuilding from scratch.
 - The resources above, with external ingress on port 8501
 - The identity assigned to the app, with `Storage Blob Data Reader` on the
   storage account and read access to the Key Vault secrets
+- ALLOWED_EMAILS set on the Container App
 - A Microsoft app registration that allows personal accounts, returns the `email`
   claim and has the redirect URI `https://<app-url>/oauth2callback`
 - A `DOCKERHUB_TOKEN` secret in the GitHub repository
+
+## Change who can sign in
+
+    az containerapp update -n bookmark-assistant -g bookmark-assistant-rg --set-env-vars "ALLOWED_EMAILS=<address1>,<address2>"
+
+This replaces the whole list, so include every address.
 
 ## Deploy a code change
 
@@ -67,6 +87,7 @@ Uploading needs `Storage Blob Data Contributor` on your own account.
 
 | Variable | Purpose |
 |---|---|
+| `ALLOWED_EMAILS` | Comma-separated addresses allowed to sign in |
 | `ACCOUNT_URL` | `https://<account>.blob.core.windows.net` |
 | `BLOB_CONTAINER`, `BLOB_NAME` | Location of the data file |
 | `PAYLOAD_PATH` | Local file, used instead of the blob for testing |
