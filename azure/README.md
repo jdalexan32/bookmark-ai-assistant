@@ -136,6 +136,3 @@ az containerapp revision restart -n bookmark-assistant -g bookmark-assistant-rg 
 ```powershell
 az containerapp logs show -n bookmark-assistant -g bookmark-assistant-rg --tail 100
 ```
-
-## Legacy files
-`Dockerfile.chromadb` and `azure-job/` belong to the earlier two-app setup.
