@@ -1,3 +1,0 @@
-chromadb
-azure-identity
-azure-storage-blob
