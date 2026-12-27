@@ -20,7 +20,7 @@ can use the app. If the setting is missing or empty, nobody gets in.
 | Container App / environment | `bookmark-assistant` / `bookmark-assistant-env` |
 | Managed identity | `bookmark-assistant-mi` |
 | Storage account / container | `bookmarkassistantstg` / `preprocessing-artifacts` |
-| Image | `jdalexan32/bookmark-assistant:<tag>` on Docker Hub |
+| Image | `<registry>/bookmark-assistant:<tag>` in a private repository |
 
 ## Run the app
 
@@ -55,7 +55,7 @@ This replaces the whole list, so include every address.
 3. Wait for **Build Azure image** to succeed under GitHub Actions.
 4. Update the app:
 
-       az containerapp update -n bookmark-assistant -g bookmark-assistant-rg --image registry.hub.docker.com/jdalexan32/bookmark-assistant:<tag>
+       az containerapp update -n bookmark-assistant -g bookmark-assistant-rg --image <registry>/bookmark-assistant:<tag>
 
 5. Open the app, sign in and run a search.
 
