@@ -132,6 +132,14 @@ At minimum, that file needs the Microsoft provider values used by Streamlit OIDC
 - `client_id`
 - `client_secret`
 
+### Change who can sign in
+
+Set the allowed addresses in the repo root `.env`, comma-separated:
+
+    ALLOWED_EMAILS=<address1>,<address2>
+
+If the setting is missing or empty, nobody gets in. Keep the line and edit the list; after deleting the line, restart the app.
+
 ## Quick Start
 
 ### 1. Create the environment

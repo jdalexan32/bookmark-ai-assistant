@@ -135,6 +135,18 @@ def _require_login() -> tuple[str, str, str]:
         st.logout()
         st.stop()
 
+    # Only listed addresses may use the app. A missing or empty list blocks everyone.
+    allowed = {
+        _normalize_email(e)
+        for e in os.getenv("ALLOWED_EMAILS", "").split(",")
+        if e.strip()
+    }
+    if email not in allowed:
+        logger.warning("Blocked sign-in from an account not on the allowed list")
+        st.error("This account is not authorized to use this app.")
+        st.button("Log out", on_click=st.logout)
+        st.stop()
+
     display_name = f"{given} {family}".strip() or email
     user_id = _email_user_id(email, hashed=True)  # set hashed=False if you prefer plain email
     
