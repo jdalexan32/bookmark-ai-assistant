@@ -1,3 +1,5 @@
+Status: work in progress. Interfaces and security controls are still changing.
+
 # Agent Layer
 
 The `agents/` folder is an agentic layer built on top of the existing RAG app (see the [repository README](../README.md)) using the [Claude Agent SDK](https://github.com/anthropics/claude-agent-sdk-python). It does not replace `desktop/`, `preprocessing/`, or `core/` — it wraps their existing functions as tools Claude can call, with its own permission policy and its own Chroma identity, and adds a CLI on top.
