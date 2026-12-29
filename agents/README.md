@@ -1,4 +1,4 @@
-Status: work in progress. Interfaces and security controls are still changing.
+**Status:** work in progress. Interfaces and security controls are still changing.
 
 # Agent Layer
 
